@@ -1,0 +1,674 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+% Page setup
+\geometry{margin=2.5cm}
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+% Headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Sleep Monitoring Analysis Guide}
+\lhead{Biomedical Signal Processing}
+\cfoot{\thepage}
+
+% Custom colors
+\definecolor{codeblue}{RGB}{42,123,192}
+\definecolor{codecomment}{RGB}{63,128,95}
+\definecolor{codekeyword}{RGB}{127,0,85}
+
+% Title formatting
+\titleformat{\section}{\Large\bfseries\color{codeblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{codecomment}}{\thesubsection}{1em}{}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=codeblue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=codeblue
+}
+
+% Code listing setup
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{codekeyword}\bfseries,
+    commentstyle=\color{codecomment}\itshape,
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=2
+}
+
+% Custom commands
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\filename}[1]{\textbf{\texttt{#1}}}
+\newcommand{\folder}[1]{\textbf{\texttt{#1/}}}
+
+\begin{document}
+
+% Title page
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\huge\bfseries Sleep Quality Monitoring System}\\[0.5cm]
+    {\Large Analysis Methodology and Results Interpretation Guide}\\[1.5cm]
+    
+    {\large Multi-Modal Physiological Signal Processing for Sleep Assessment}\\[3cm]
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\textwidth]{sleep_analysis_output/visualizations/user1/raw_timeseries.png}
+        \caption*{Representative multi-modal physiological signals during sleep monitoring}
+    \end{figure}
+    
+    \vfill
+    
+    {\large
+    Biomedical Engineering Research\\
+    Sleep Physiology \& Signal Processing\\
+    December 2025}
+    
+    \vspace{1cm}
+\end{titlepage}
+
+% Table of contents
+\tableofcontents
+\newpage
+
+\section{Introduction and System Overview}
+
+\subsection{Purpose and Scope}
+
+This document provides a comprehensive guide for interpreting results from the Sleep Quality Monitoring System, a multi-modal physiological signal acquisition and analysis platform. The system employs five distinct sensor modalities to assess sleep quality through objective, quantitative measurements of cardiovascular, respiratory, muscular, and movement parameters.
+
+\subsection{Signal Acquisition Methodology}
+
+The monitoring system captures data from the following physiological sources:
+
+\begin{itemize}
+    \item \textbf{Electrocardiography (ECG):} Heart electrical activity at 15-second sampling intervals
+    \item \textbf{Photoplethysmography (SpO$_2$):} Blood oxygen saturation levels
+    \item \textbf{Electromyography (EMG):} Muscle tension and activity patterns
+    \item \textbf{Motion Sensing (MPU):} Three-dimensional movement magnitude
+    \item \textbf{Heart Rate (BPM):} Calculated beats per minute from ECG
+\end{itemize}
+
+\subsection{Experimental Design}
+
+The study protocol consists of:
+\begin{enumerate}
+    \item \textbf{Baseline Session (Session 0):} Awake physiological measurements for normalization
+    \item \textbf{Sleep Sessions 1-3:} Consecutive night monitoring for trend analysis
+    \item \textbf{Multi-user Comparison:} Parallel analysis across 4 participants
+    \item \textbf{Longitudinal Assessment:} Progressive sleep quality evaluation
+\end{enumerate}
+
+\section{Analysis Methodology}
+
+\subsection{Signal Processing Pipeline}
+
+The analysis employs a comprehensive signal processing methodology:
+
+\subsubsection{Preprocessing}
+\begin{enumerate}
+    \item \textbf{Artifact Removal:} Z-score based outlier detection ($|z| > 3\sigma$)
+    \item \textbf{Signal Smoothing:} Moving average filtering for EMG signals
+    \item \textbf{Resampling:} Uniform temporal interpolation to 100 data points
+    \item \textbf{DC Component Removal:} Mean subtraction for AC signal analysis
+\end{enumerate}
+
+\subsubsection{Feature Extraction}
+\begin{equation}
+    \text{HRV}_{RMSSD} = \sqrt{\frac{1}{N-1}\sum_{i=1}^{N-1}(\text{RR}_{i+1} - \text{RR}_i)^2}
+\end{equation}
+
+\begin{equation}
+    \text{EMG}_{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N}x_i^2}
+\end{equation}
+
+\begin{equation}
+    \text{Motion Index} = \text{std}(\text{MPU}_{rolling\_window})
+\end{equation}
+
+\subsubsection{Frequency Domain Analysis}
+
+Fast Fourier Transform (FFT) analysis extracts dominant frequency components:
+
+\begin{equation}
+    X(k) = \sum_{n=0}^{N-1}x(n)e^{-j2\pi kn/N}
+\end{equation}
+
+Where dominant frequency identification enables:
+\begin{itemize}
+    \item Heart rhythm regularity assessment
+    \item Muscle contraction pattern analysis  
+    \item Movement frequency characterization
+\end{itemize}
+
+\subsection{Event Detection Algorithms}
+
+\subsubsection{SpO$_2$ Hypoxia Events}
+Oxygen desaturation events are identified when:
+\begin{equation}
+    \text{SpO}_2 < 95\% \text{ for } \geq 4 \text{ consecutive measurements}
+\end{equation}
+
+\subsubsection{Movement Episodes}
+Motion bursts detected using percentile thresholding:
+\begin{equation}
+    \text{Movement Event} = \text{MPU} > \text{P}_{70}(\text{MPU}_{session})
+\end{equation}
+
+\subsubsection{HRV Stress Periods}
+Low heart rate variability episodes indicate autonomic stress:
+\begin{equation}
+    \text{Low HRV Event} = \text{HRV}_{rolling} < \text{P}_{25}(\text{HRV}_{session})
+\end{equation}
+
+\section{Directory Structure and File Organization}
+
+\subsection{Overall Output Architecture}
+
+The analysis generates a structured directory hierarchy optimized for systematic data exploration:
+
+\begin{lstlisting}[language=bash, caption=Complete Directory Structure]
+sleep_analysis_output/
+├── raw_data/                    # Original sensor measurements
+│   ├── user1/
+│   │   ├── session_0.csv       # Baseline data
+│   │   ├── session_1.csv       # First sleep night
+│   │   ├── session_2.csv       # Second sleep night
+│   │   └── session_3.csv       # Third sleep night
+│   ├── user2/
+│   ├── user3/
+│   └── user4/
+├── reports/                     # Analysis summaries
+│   ├── final_summary.md        # Comprehensive findings
+│   ├── user1/
+│   │   └── user_summary.md     # Individual analysis
+│   ├── user2/
+│   ├── user3/
+│   ├── user4/
+│   └── inter_user/
+│       ├── comparison_report.md
+│       └── statistical_analysis.md
+├── visualizations/              # Generated plots
+│   ├── user1/
+│   ├── user2/
+│   ├── user3/
+│   ├── user4/
+│   └── inter_user/
+└── *.zip                        # Packaged results
+\end{lstlisting}
+
+\subsection{Data File Specifications}
+
+\subsubsection{Raw Data Files (\folder{raw\_data/})}
+
+Each CSV file contains timestamped sensor measurements with the following schema:
+
+\begin{table}[H]
+\centering
+\caption{Raw Data File Schema}
+\begin{tabular}{@{}lp{3cm}p{5cm}p{3cm}@{}}
+\toprule
+\textbf{Column} & \textbf{Data Type} & \textbf{Description} & \textbf{Units} \\
+\midrule
+created\_at & DateTime & ISO timestamp & YYYY-MM-DD HH:MM:SS \\
+bpm & Float & Heart rate & beats/minute \\
+spo2 & Float & Blood oxygen saturation & percentage \\
+ecg & Float & ECG signal amplitude & mV \\
+emg & Float & EMG signal amplitude & mV \\
+mpu & Float & Motion magnitude & acceleration units \\
+user & Integer & Participant identifier & 1-4 \\
+session & Integer & Session number & 0-3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{File Naming Convention:}
+\begin{itemize}
+    \item \filename{session\_0.csv}: Baseline (awake) measurements
+    \item \filename{session\_1.csv}: First sleep monitoring session
+    \item \filename{session\_2.csv}: Second sleep monitoring session  
+    \item \filename{session\_3.csv}: Third sleep monitoring session
+\end{itemize}
+
+\subsubsection{Report Files (\folder{reports/})}
+
+\paragraph{Individual User Reports}
+Each \filename{user\_summary.md} contains:
+
+\begin{lstlisting}[language=markdown, caption=User Report Structure]
+# User X Sleep Analysis Report
+Generated: YYYY-MM-DD HH:MM:SS
+
+## Summary Statistics
+Total Sessions Analyzed: 4
+Total Data Points: XXXX
+
+## Session Analysis
+### Baseline
+- Mean BPM: XX.X
+- Mean SpO₂: XX.X%
+- HRV (RMSSD): XX.X
+- EMG RMS: XXX.X
+- Total Motion: XXXX.X
+- SpO₂ Dips: XX
+- Movement Bursts: XX
+
+[Sessions 1-3 follow same format]
+
+## Frequency Analysis Summary
+### ECG - Session X
+Dominant Frequency: X.XXXX Hz
+Interpretation: [Automated assessment]
+
+## Automated Insights
+[Generated conclusions and trends]
+\end{lstlisting}
+
+\paragraph{Final Summary Report}
+The \filename{final\_summary.md} provides:
+\begin{itemize}
+    \item Cross-user statistical comparisons
+    \item Aggregate trend analysis
+    \item Study-wide conclusions
+    \item Data quality assessment
+    \item Recommended follow-up investigations
+\end{itemize}
+
+\section{Visualization Analysis and Interpretation}
+
+\subsection{Individual User Visualizations}
+
+\subsubsection{Raw Time Series Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sleep_analysis_output/visualizations/user1/raw_timeseries.png}
+    \caption{Multi-modal physiological signals across sleep sessions. Top to bottom: BPM (heart rate), SpO$_2$ (oxygen saturation), ECG (cardiac electrical activity), EMG (muscle activity), MPU (movement magnitude). Color coding: Red = Baseline, Blue = Sleep Sessions 1-3.}
+    \label{fig:timeseries}
+\end{figure}
+
+\textbf{Interpretation Guidelines:}
+\begin{itemize}
+    \item \textbf{BPM Trends:} Decreasing values from baseline to sleep sessions indicate successful autonomic transition
+    \item \textbf{SpO$_2$ Stability:} Consistent high values (>95\%) suggest healthy respiratory function
+    \item \textbf{ECG Patterns:} Regular oscillations confirm normal cardiac rhythm
+    \item \textbf{EMG Reduction:} Declining amplitudes demonstrate progressive muscle relaxation
+    \item \textbf{Motion Patterns:} Sparse, low-amplitude spikes indicate restful sleep periods
+\end{itemize}
+
+\subsubsection{Baseline vs. Sleep Session Comparison}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sleep_analysis_output/visualizations/user1/baseline_vs_sessions.png}
+    \caption{Quantitative comparison of physiological metrics between baseline (awake) and sleep sessions. Bar heights represent mean values. Red bars = baseline, blue bars = sleep sessions.}
+    \label{fig:baseline_comparison}
+\end{figure}
+
+\textbf{Expected Patterns:}
+\begin{table}[H]
+\centering
+\caption{Expected Physiological Changes During Sleep}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Metric} & \textbf{Expected Change} & \textbf{Interpretation} \\
+\midrule
+BPM & $\downarrow$ 10-20\% & Parasympathetic activation \\
+Motion & $\downarrow$ 20-40\% & Reduced motor activity \\
+EMG & $\downarrow$ 15-30\% & Muscle relaxation \\
+SpO$_2$ & $\rightarrow$ (stable) & Maintained oxygenation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Signal Distribution Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sleep_analysis_output/visualizations/user1/signal_distributions.png}
+    \caption{Box-and-whisker plots showing signal variability across sessions. Box boundaries represent 25th-75th percentiles, whiskers show full range, circles indicate outliers.}
+    \label{fig:distributions}
+\end{figure}
+
+\textbf{Box Plot Interpretation:}
+\begin{itemize}
+    \item \textbf{Box Width:} Indicates signal stability (narrow = consistent, wide = variable)
+    \item \textbf{Median Position:} Central tendency across the session
+    \item \textbf{Outlier Density:} Frequency of abnormal readings
+    \item \textbf{Session Progression:} Expected narrowing of distributions in deeper sleep
+\end{itemize}
+
+\subsubsection{Heart Rate Variability Trends}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{sleep_analysis_output/visualizations/user1/hrv_trend.png}
+    \caption{HRV progression across sleep sessions with trend line. Higher HRV typically indicates better autonomic nervous system function and sleep quality.}
+    \label{fig:hrv_trend}
+\end{figure}
+
+\textbf{HRV Clinical Significance:}
+\begin{equation}
+    \text{HRV Trend} = \begin{cases}
+        \text{Increasing} & \rightarrow \text{Improving sleep adaptation} \\
+        \text{Stable} & \rightarrow \text{Consistent autonomic function} \\
+        \text{Decreasing} & \rightarrow \text{Possible stress/fatigue}
+    \end{cases}
+\end{equation}
+
+\subsubsection{Correlation Matrix Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{sleep_analysis_output/visualizations/user1/correlation_heatmap.png}
+    \caption{Pearson correlation matrix between physiological parameters. Color scale: Red = positive correlation, Blue = negative correlation, White = no correlation.}
+    \label{fig:correlation}
+\end{figure}
+
+\textbf{Expected Physiological Correlations:}
+\begin{itemize}
+    \item \textbf{BPM vs. Motion:} Negative correlation (lower heart rate with less movement)
+    \item \textbf{EMG vs. Motion:} Positive correlation (muscle activity correlates with movement)
+    \item \textbf{HRV vs. BPM:} Often negative (higher variability with lower heart rates)
+    \item \textbf{SpO$_2$ Independence:} Minimal correlation with other metrics (healthy respiratory function)
+\end{itemize}
+
+\subsection{Frequency Domain Analysis}
+
+\subsubsection{FFT Spectral Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sleep_analysis_output/visualizations/user1/fft_ecg_user1_session1.png}
+    \caption{Representative FFT analysis of ECG signal. Left: Frequency spectrum with dominant frequency marked. Right: Original time-domain signal. Dominant frequency indicates primary cardiac rhythm component.}
+    \label{fig:fft_analysis}
+\end{figure}
+
+\textbf{Frequency Domain Interpretation:}
+
+\paragraph{ECG Frequency Analysis}
+\begin{itemize}
+    \item \textbf{Normal Range:} 0.8-1.5 Hz (48-90 BPM equivalent)
+    \item \textbf{Dominant Peak:} Primary cardiac rhythm frequency
+    \item \textbf{Spectral Width:} Heart rate variability indicator
+    \item \textbf{Harmonic Content:} Signal quality and rhythm regularity
+\end{itemize}
+
+\paragraph{EMG Frequency Analysis}  
+\begin{itemize}
+    \item \textbf{Low Frequency ($<$ 5 Hz):} Slow postural adjustments
+    \item \textbf{Mid Frequency (5-50 Hz):} Voluntary muscle contractions
+    \item \textbf{High Frequency ($>$ 50 Hz):} Muscle tension and tremor
+\end{itemize}
+
+\paragraph{Motion Frequency Analysis}
+\begin{itemize}
+    \item \textbf{Very Low ($<$ 0.1 Hz):} Body position changes
+    \item \textbf{Low (0.1-0.5 Hz):} Rolling and turning movements  
+    \item \textbf{Higher ($>$ 0.5 Hz):} Limb movements and restlessness
+\end{itemize}
+
+\subsection{Inter-User Comparative Analysis}
+
+\subsubsection{Multi-User Performance Metrics}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sleep_analysis_output/reports/inter_user/multi_user_bar_charts.png}
+    \caption{Comparative analysis across all participants showing average sleep session metrics. Lower bars for BPM, Motion, and EMG indicate better sleep quality.}
+    \label{fig:multiuser_comparison}
+\end{figure}
+
+\subsubsection{Population Distribution Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sleep_analysis_output/reports/inter_user/user_distributions.png}
+    \caption{Signal distribution comparison across users showing individual physiological baselines and variability patterns.}
+    \label{fig:user_distributions}
+\end{figure}
+
+\subsubsection{Scatter Plot Relationships}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sleep_analysis_output/reports/inter_user/scatter_relationships.png}
+    \caption{Bivariate relationships between key physiological metrics across all users. Each color represents a different participant, revealing individual physiological signatures.}
+    \label{fig:scatter_relationships}
+\end{figure}
+
+\subsubsection{Global Correlation Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{sleep_analysis_output/reports/inter_user/global_correlation_heatmap.png}
+    \caption{Population-level correlation matrix combining data from all participants. Reveals universal physiological relationships during sleep.}
+    \label{fig:global_correlation}
+\end{figure}
+
+\section{Data Quality Assessment and Validation}
+
+\subsection{Signal Quality Metrics}
+
+\subsubsection{Artifact Detection}
+
+The system implements multiple quality control mechanisms:
+
+\begin{enumerate}
+    \item \textbf{Statistical Outlier Detection:}
+    \begin{equation}
+        \text{Outlier} = |x_i - \mu| > 3\sigma
+    \end{equation}
+    
+    \item \textbf{Signal Continuity Validation:}
+    \begin{equation}
+        \text{Gap Detection} = \Delta t > 2 \times \text{sampling\_interval}
+    \end{equation}
+    
+    \item \textbf{Physiological Range Validation:}
+    \begin{table}[H]
+    \centering
+    \caption{Physiological Signal Validation Ranges}
+    \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Signal} & \textbf{Normal Range} & \textbf{Action if Violated} \\
+    \midrule
+    BPM & 40-150 beats/min & Flag for review \\
+    SpO$_2$ & 80-100\% & Sensor calibration check \\
+    Motion & 0-1000 units & Scaling verification \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+\end{enumerate}
+
+\subsection{Measurement Reliability}
+
+\subsubsection{Temporal Consistency}
+Signal reliability assessed through:
+\begin{itemize}
+    \item \textbf{Coefficient of Variation:} $CV = \frac{\sigma}{\mu} \times 100\%$
+    \item \textbf{Signal-to-Noise Ratio:} $SNR = 20\log_{10}\left(\frac{P_{signal}}{P_{noise}}\right)$
+    \item \textbf{Autocorrelation Analysis:} Temporal pattern consistency
+\end{itemize}
+
+\section{Clinical and Research Applications}
+
+\subsection{Sleep Quality Assessment Framework}
+
+\subsubsection{Objective Sleep Metrics}
+
+The system generates quantitative indicators suitable for:
+
+\begin{enumerate}
+    \item \textbf{Clinical Sleep Assessment:}
+    \begin{itemize}
+        \item Heart rate recovery patterns
+        \item Oxygen saturation event frequency
+        \item Movement disorder detection
+        \item Autonomic nervous system function
+    \end{itemize}
+    
+    \item \textbf{Research Applications:}
+    \begin{itemize}
+        \item Sleep intervention efficacy studies
+        \item Population sleep pattern analysis
+        \item Circadian rhythm characterization
+        \item Biomarker discovery research
+    \end{itemize}
+    
+    \item \textbf{Personal Health Monitoring:}
+    \begin{itemize}
+        \item Sleep hygiene optimization
+        \item Lifestyle modification tracking
+        \item Stress level assessment
+        \item Recovery monitoring
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Interpretation Guidelines for Different User Types}
+
+\subsubsection{For Researchers}
+Focus on statistical significance and population trends:
+\begin{itemize}
+    \item Effect sizes and confidence intervals
+    \item Inter-individual variability analysis
+    \item Longitudinal trend significance
+    \item Methodological limitations acknowledgment
+\end{itemize}
+
+\subsubsection{For Clinicians}
+Emphasize actionable clinical insights:
+\begin{itemize}
+    \item Deviation from normal physiological ranges
+    \item Pattern recognition for sleep disorders
+    \item Risk factor identification
+    \item Follow-up recommendation generation
+\end{itemize}
+
+\subsubsection{For Students and Educators}
+Highlight learning opportunities:
+\begin{itemize}
+    \item Signal processing technique demonstration
+    \item Physiological system integration
+    \item Data analysis methodology
+    \item Scientific interpretation principles
+\end{itemize}
+
+\section{Limitations and Future Directions}
+
+\subsection{Current System Limitations}
+
+\begin{enumerate}
+    \item \textbf{Temporal Resolution:} 15-second sampling may miss brief physiological events
+    \item \textbf{Motion Artifacts:} Movement can introduce noise in ECG and EMG signals
+    \item \textbf{Individual Variability:} Limited normalization for personal physiological baselines
+    \item \textbf{Environmental Factors:} No correction for room temperature, humidity, or noise
+\end{enumerate}
+
+\subsection{Enhancement Opportunities}
+
+\begin{enumerate}
+    \item \textbf{Advanced Signal Processing:}
+    \begin{itemize}
+        \item Adaptive filtering algorithms
+        \item Machine learning-based artifact removal
+        \item Real-time anomaly detection
+    \end{itemize}
+    
+    \item \textbf{Extended Physiological Monitoring:}
+    \begin{itemize}
+        \item Respiratory rate extraction
+        \item Core body temperature
+        \item Skin conductance measurement
+        \item Eye movement tracking
+    \end{itemize}
+    
+    \item \textbf{Intelligent Analysis:}
+    \begin{itemize}
+        \item Sleep stage classification
+        \item Predictive sleep quality modeling
+        \item Personalized recommendation systems
+    \end{itemize}
+\end{enumerate}
+
+\section{Conclusion}
+
+This comprehensive analysis framework provides robust, multi-modal assessment of sleep physiology through objective sensor measurements. The systematic approach to data collection, processing, and interpretation enables reliable evaluation of sleep quality trends and inter-individual differences.
+
+The generated visualizations and reports facilitate understanding across multiple user types, from clinical researchers to students learning biomedical signal processing. By combining time-domain analysis, frequency-domain characterization, and statistical comparison, the system provides a thorough foundation for sleep quality assessment.
+
+Future enhancements should focus on increased temporal resolution, advanced artifact removal, and integration of additional physiological parameters to provide even more comprehensive sleep analysis capabilities.
+
+\section{References and Further Reading}
+
+\begin{enumerate}
+    \item Rechtschaffen, A. \& Kales, A. (1968). \textit{A Manual of Standardized Terminology, Techniques and Scoring System for Sleep Stages of Human Subjects}. UCLA Brain Information Service.
+    
+    \item Malik, M. et al. (1996). Heart rate variability: Standards of measurement, physiological interpretation, and clinical use. \textit{European Heart Journal}, 17(3), 354-381.
+    
+    \item Penzel, T. \& Conradt, R. (2000). Computer based sleep recording and analysis. \textit{Sleep Medicine Reviews}, 4(2), 131-148.
+    
+    \item Buysse, D.J. (2014). Sleep health: can we define it? Does it matter? \textit{Sleep}, 37(1), 9-17.
+    
+    \item Mendonça, F. et al. (2019). A review of obstructive sleep apnea detection approaches. \textit{IEEE Journal of Biomedical and Health Informatics}, 23(2), 825-837.
+\end{enumerate}
+
+\appendix
+
+\section{Data File Examples}
+
+\subsection{Sample Raw Data Entry}
+\begin{lstlisting}[language=csv, caption=Example CSV Data Format]
+created_at,bpm,spo2,ecg,emg,mpu,user,session
+2025-12-01 22:15:00+00:00,72,98,0.425,0,151.23,8.45,1,1
+2025-12-01 22:15:15+00:00,71,97,0.512,0,149.87,9.23,1,1
+2025-12-01 22:15:30+00:00,69,98,0.398,0,152.45,7.12,1,1
+\end{lstlisting}
+
+\subsection{File Size and Storage Requirements}
+
+\begin{table}[H]
+\centering
+\caption{Typical File Sizes and Storage Requirements}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{File Type} & \textbf{Typical Size} & \textbf{Per User} & \textbf{Total Study} \\
+\midrule
+Raw CSV (per session) & 50-100 KB & 200-400 KB & 800 KB - 1.6 MB \\
+PNG Visualizations & 100-300 KB & 2-5 MB & 8-20 MB \\
+Markdown Reports & 5-15 KB & 20-60 KB & 80-240 KB \\
+FFT Analysis Plots & 150-400 KB & 2-6 MB & 8-24 MB \\
+\textbf{Total} & \textbf{---} & \textbf{4-11 MB} & \textbf{17-46 MB} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
